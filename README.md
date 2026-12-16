@@ -7,6 +7,7 @@ The pages are static. Serve this folder from the root of the host so these paths
 - `/` → `index.html`
 - `/privacy` → `privacy/index.html`
 - `/terms` → `terms/index.html`
+- `/snooze-dash/` → `snooze-dash/index.html` (Brode's Snooze Dash, a game people can open and play)
 
 ## Search Console verification
 
