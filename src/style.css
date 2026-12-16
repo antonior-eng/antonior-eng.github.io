@@ -1,0 +1,260 @@
+:root {
+  --cream: #f7f1e5;
+  --ink: #1a1230;
+  --red: #e12626;
+  --red-deep: #9c1a1a;
+  --gold: #f6e7c1;
+  color: var(--cream);
+  font-family: Fredoka, "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #12182c;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.hero #ui {
+  display: none;
+}
+
+#c {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#safe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: env(safe-area-inset-top);
+  width: 0;
+  pointer-events: none;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#mute {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 5;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--cream);
+  background: rgba(16, 18, 38, 0.55);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#mute svg[hidden] {
+  display: none;
+}
+
+#mute:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+#start {
+  pointer-events: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(22px + env(safe-area-inset-top)) 18px
+    calc(28px + env(safe-area-inset-bottom));
+  cursor: pointer;
+  text-align: center;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-weight: 700;
+  font-size: clamp(48px, 10vw, 92px);
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  color: var(--cream);
+  text-shadow:
+    0 4px 0 #241433,
+    0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.tag {
+  display: inline-block;
+  font-weight: 600;
+  font-size: clamp(18px, 3.6vw, 28px);
+  color: var(--cream);
+  background: rgba(16, 18, 38, 0.5);
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
+.sub {
+  margin-top: 8px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.best {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--gold);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(16% + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#over {
+  pointer-events: none;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(7vh + env(safe-area-inset-top)) 16px 16px;
+}
+
+#over[hidden],
+#start[hidden],
+#hint[hidden] {
+  display: none;
+}
+
+.card {
+  pointer-events: auto;
+  width: min(360px, 100%);
+  text-align: center;
+  background: rgba(14, 16, 34, 0.82);
+  border: 2px solid rgba(247, 241, 229, 0.16);
+  border-radius: 28px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+h2 {
+  font-size: clamp(32px, 8vw, 44px);
+  font-weight: 700;
+  text-shadow: 0 3px 0 #241433;
+}
+
+.snooze {
+  margin: 2px 0 8px;
+  letter-spacing: 0.42em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.label {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.big {
+  font-weight: 700;
+  font-size: clamp(52px, 12vw, 76px);
+  line-height: 0.95;
+}
+
+.new {
+  color: var(--gold);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+#retry {
+  margin-top: 14px;
+  min-width: 168px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 32px;
+  background: var(--red);
+  color: white;
+  font: 700 22px Fredoka, "Trebuchet MS", sans-serif;
+  box-shadow: 0 6px 0 var(--red-deep);
+  cursor: pointer;
+}
+
+#retry:active {
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 var(--red-deep);
+}
+
+@media (pointer: coarse) {
+  .sub {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  h1 {
+    font-size: 36px;
+  }
+  #start {
+    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-bottom: 12px;
+  }
+  .card {
+    padding: 12px 14px;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .big {
+    font-size: 40px;
+  }
+  #retry {
+    min-height: 44px;
+    font-size: 18px;
+  }
+  #over {
+    padding-top: 8px;
+  }
+  .hint {
+    bottom: 8px;
+  }
+}

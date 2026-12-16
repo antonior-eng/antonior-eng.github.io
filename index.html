@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12182C" />
+    <title>Snooze Dash</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312182C'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F6E7C1'/%3E%3Ccircle cx='19' cy='14' r='6.5' fill='%2312182C'/%3E%3C/svg%3E"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #12182c;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="safe"></div>
+    <div id="ui">
+      <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+        <svg id="icon-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M4 9h3.2L12 5.2v13.6L7.2 15H4z" fill="currentColor" />
+          <path d="M15.2 9.2a3.6 3.6 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M17.4 7a6.4 6.4 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg id="icon-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden>
+          <path d="M4 9h3.2L12 5.2v13.6L7.2 15H4z" fill="currentColor" />
+          <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <section id="start">
+        <div class="top">
+          <h1>Snooze Dash</h1>
+        </div>
+        <div class="bottom">
+          <p class="tag">Tap to fly to bed</p>
+          <p class="sub">click or space</p>
+          <p id="start-best" class="best" hidden></p>
+        </div>
+      </section>
+
+      <p id="hint" class="tag hint" hidden>Tap to fly to bed</p>
+
+      <section id="over" hidden>
+        <div class="card">
+          <h2>Out cold</h2>
+          <p class="snooze" aria-hidden="true">z z z</p>
+          <p class="label">Score</p>
+          <p id="over-score" class="big">0</p>
+          <p id="over-best" class="best">Best 0</p>
+          <p id="new-best" class="new" hidden>New best!</p>
+          <button id="retry" type="button">Retry</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
