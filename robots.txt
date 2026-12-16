@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Google Search Console can read these pages without a sitemap.
+# After the live origin is final, an absolute sitemap is optional:
+# Sitemap: https://YOUR-HOST/sitemap.xml
