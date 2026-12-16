@@ -1,12 +1,20 @@
 import { createHash } from "node:crypto";
 
-const ALLOWED_ORIGINS = new Set([
-  "https://antonior-eng.github.io",
+const PAGES_ORIGIN = "https://antonior-eng.github.io";
+
+// Local play only. The published API echoes the Pages origin and no other site.
+const DEV_ORIGINS = new Set([
   "http://127.0.0.1:5173",
   "http://localhost:5173",
   "http://127.0.0.1:3000",
   "http://localhost:3000",
 ]);
+
+function originAllowed(origin: string): boolean {
+  if (origin === PAGES_ORIGIN) return true;
+  const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+  return !published && DEV_ORIGINS.has(origin);
+}
 
 export class HttpError extends Error {
   status: number;
@@ -22,7 +30,7 @@ export function corsHeaders(request: Request): Headers {
   headers.set("cache-control", "no-store");
   headers.set("vary", "Origin");
   const origin = request.headers.get("origin");
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+  if (origin && originAllowed(origin)) {
     headers.set("access-control-allow-origin", origin);
     headers.set("access-control-allow-methods", "GET, POST, DELETE, OPTIONS");
     headers.set("access-control-allow-headers", "content-type");

@@ -309,19 +309,33 @@ h2 {
 }
 
 #board-form {
-  margin-top: 12px;
+  margin-top: 6px;
+}
+
+#board-form .label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.nick-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
 }
 
 #nick {
   display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  width: 9.5rem;
+  max-width: 58%;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 9px;
   border: 2px solid rgba(247, 241, 229, 0.3);
   background: rgba(255, 255, 255, 0.08);
   color: var(--cream);
-  font: 600 16px Fredoka, "Trebuchet MS", sans-serif;
+  font: 600 14px Fredoka, "Trebuchet MS", sans-serif;
   user-select: text;
   -webkit-user-select: text;
   touch-action: manipulation;
@@ -329,42 +343,44 @@ h2 {
 }
 
 #board-submit {
-  margin-top: 10px;
-  min-height: 48px;
-  width: 100%;
+  margin: 0;
+  min-height: 32px;
+  width: auto;
+  flex: none;
   border: 0;
   border-radius: 999px;
-  padding: 10px 18px;
+  padding: 4px 12px;
   background: var(--red);
   color: white;
-  font: 700 18px Fredoka, "Trebuchet MS", sans-serif;
-  box-shadow: 0 5px 0 var(--red-deep);
+  font: 700 14px Fredoka, "Trebuchet MS", sans-serif;
+  box-shadow: 0 3px 0 var(--red-deep);
   cursor: pointer;
 }
 
 #board-submit:active {
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 var(--red-deep);
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--red-deep);
 }
 
 .board-msg {
-  min-height: 1.2em;
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 4px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--gold);
 }
 
+.board-msg:empty {
+  display: none;
+}
+
 #board {
-  pointer-events: auto;
+  pointer-events: none;
   position: absolute;
-  inset: 0;
   z-index: 8;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-  background: rgba(8, 10, 22, 0.45);
+  top: calc(196px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  width: min(320px, calc(50vw - 200px));
+  background: none;
 }
 
 #board[hidden] {
@@ -372,10 +388,19 @@ h2 {
 }
 
 .board-card {
-  width: min(420px, 100%);
-  max-height: min(640px, calc(100vh - 32px));
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(320px, calc(100vh - 220px));
+  overflow: hidden;
   text-align: left;
+  padding: 8px 10px;
+  border-radius: 16px;
+}
+
+.board-scroll {
+  overflow: auto;
+  min-height: 0;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
@@ -384,51 +409,101 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .board-head h2 {
-  font-size: clamp(26px, 6vw, 36px);
+  font-size: 15px;
+  line-height: 1.1;
+  text-shadow: none;
 }
 
 #board-close {
-  min-height: 40px;
+  min-height: 26px;
   border: 0;
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 2px 8px;
   background: rgba(247, 241, 229, 0.12);
   color: var(--cream);
-  font: 700 15px Fredoka, "Trebuchet MS", sans-serif;
+  font: 700 12px Fredoka, "Trebuchet MS", sans-serif;
   cursor: pointer;
 }
 
-#board h3 {
-  margin: 14px 0 0;
-  font-size: 18px;
+.board-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.board-tabs button {
+  flex: 1;
+  min-height: 26px;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--cream);
+  font: 700 13px Fredoka, "Trebuchet MS", sans-serif;
+  cursor: pointer;
+}
+
+.board-tabs button[aria-selected='true'] {
+  background: rgba(0, 100, 191, 0.72);
 }
 
 .zone {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.7;
 }
 
+.board-more {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent;
+  color: #9fd4f5;
+  font: 600 12px Fredoka, "Trebuchet MS", sans-serif;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.board-more[hidden] {
+  display: none;
+}
+
 .board-list {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   padding: 0;
+}
+
+.board-card .offline {
+  margin-top: 4px;
+  font-size: 12px;
 }
 
 .board-list li {
   display: grid;
-  grid-template-columns: 2rem 1fr auto;
-  gap: 8px;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  gap: 6px;
   align-items: center;
-  padding: 7px 8px;
-  border-radius: 10px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.25;
   font-weight: 600;
+}
+
+.board-list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .board-list li.mine {
@@ -491,11 +566,40 @@ h2 {
     bottom: 56px;
   }
   .board-card {
-    max-height: calc(100vh - 16px);
-    padding: 10px 12px;
+    max-height: min(220px, 45dvh);
+    padding: 6px 8px;
+  }
+  #nick {
+    font-size: 13px;
+    padding: 4px 7px;
   }
   #board-submit {
-    min-height: 42px;
-    font-size: 16px;
+    min-height: 28px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 959px) {
+  #board {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    display: flex;
+    justify-content: center;
+    padding: 0 10px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .board-card {
+    width: min(420px, 100%);
+    max-height: min(45dvh, 224px);
+    border-radius: 16px 16px 12px 12px;
+  }
+}
+
+@media (max-width: 959px) and (max-height: 740px) {
+  .board-card {
+    max-height: min(45dvh, 220px);
   }
 }

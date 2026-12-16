@@ -40,10 +40,17 @@ const boardClose = document.querySelector<HTMLButtonElement>('#board-close')!;
 const boardToday = document.querySelector<HTMLOListElement>('#board-today')!;
 const boardAll = document.querySelector<HTMLOListElement>('#board-all')!;
 const boardPanelOffline = document.querySelector<HTMLElement>('#board-panel-offline')!;
+const tabToday = document.querySelector<HTMLButtonElement>('#tab-today')!;
+const tabAll = document.querySelector<HTMLButtonElement>('#tab-all')!;
+const boardMore = document.querySelector<HTMLButtonElement>('#board-more')!;
+const boardZone = document.querySelector<HTMLElement>('#board-zone')!;
 
 let posted = false;
 let offline = false;
 let prevMode = 'title';
+let boardTab: 'today' | 'all' = 'today';
+let boardExpanded = false;
+let latestBoard: Board | null = null;
 
 function loadMuted(): boolean {
   try {
@@ -118,23 +125,50 @@ function paintRows(list: HTMLOListElement, rows: BoardRow[]): void {
   }
 }
 
+function shownRows(rows: BoardRow[]): BoardRow[] {
+  const limit = boardExpanded ? 10 : 5;
+  const top = rows.filter((row) => row.rank <= limit);
+  const mine = rows.find((row) => row.mine && row.rank > limit);
+  return mine ? [...top, mine] : top;
+}
+
+function applyBoardChrome(): void {
+  const todayOn = boardTab === 'today';
+  tabToday.setAttribute('aria-selected', todayOn ? 'true' : 'false');
+  tabAll.setAttribute('aria-selected', todayOn ? 'false' : 'true');
+  boardToday.hidden = !todayOn;
+  boardAll.hidden = todayOn;
+  boardZone.hidden = !todayOn;
+  const active = latestBoard ? (todayOn ? latestBoard.today : latestBoard.allTime) : [];
+  const hasMore = active.some((row) => row.rank > 5);
+  boardMore.hidden = !latestBoard || !hasMore;
+  boardMore.textContent = boardExpanded ? 'Show top 5' : 'Show top 10';
+  boardMore.setAttribute('aria-expanded', boardExpanded ? 'true' : 'false');
+}
+
 function paintBoard(board: Board | null): void {
   const down = board === null;
   offline = down;
+  latestBoard = board;
   startOffline.hidden = !down;
   overOffline.hidden = !down;
   boardPanelOffline.hidden = !down;
   if (!board) {
     boardToday.replaceChildren();
     boardAll.replaceChildren();
+    applyBoardChrome();
     return;
   }
-  paintRows(boardToday, board.today);
-  paintRows(boardAll, board.allTime);
+  paintRows(boardToday, shownRows(board.today));
+  paintRows(boardAll, shownRows(board.allTime));
+  applyBoardChrome();
 }
 
 async function openBoard(): Promise<void> {
+  boardTab = 'today';
+  boardExpanded = false;
   boardEl.hidden = false;
+  applyBoardChrome();
   boardClose.focus();
   paintBoard(await loadBoard());
 }
@@ -154,6 +188,7 @@ function syncUi(): void {
     nickInput.value = savedNickname();
   }
   prevMode = ui.mode;
+  if (ui.mode === 'run' && !boardEl.hidden) closeBoard();
   const showStart = ui.mode === 'title';
   if (startEl.hidden === showStart) startEl.hidden = !showStart;
   const showHint = ui.mode === 'ready';
@@ -206,6 +241,34 @@ openBoardOverBtn.addEventListener('pointerdown', (e) => {
 boardClose.addEventListener('pointerdown', (e) => {
   stopStart(e);
   closeBoard();
+});
+
+function pickTab(tab: 'today' | 'all', e: Event): void {
+  stopStart(e);
+  boardTab = tab;
+  if (latestBoard) {
+    paintRows(boardToday, shownRows(latestBoard.today));
+    paintRows(boardAll, shownRows(latestBoard.allTime));
+  }
+  applyBoardChrome();
+}
+
+tabToday.addEventListener('pointerdown', (e) => {
+  pickTab('today', e);
+});
+
+tabAll.addEventListener('pointerdown', (e) => {
+  pickTab('all', e);
+});
+
+boardMore.addEventListener('pointerdown', (e) => {
+  stopStart(e);
+  boardExpanded = !boardExpanded;
+  if (latestBoard) {
+    paintRows(boardToday, shownRows(latestBoard.today));
+    paintRows(boardAll, shownRows(latestBoard.allTime));
+  }
+  applyBoardChrome();
 });
 
 boardEl.addEventListener('pointerdown', (e) => {
