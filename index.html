@@ -76,6 +76,8 @@
           <p class="tag">Tap to fly to bed</p>
           <p class="sub">click or space</p>
           <p id="start-best" class="best" hidden></p>
+          <p id="start-offline" class="offline" hidden>Leaderboard offline</p>
+          <button id="open-board" type="button" class="linkish">Leaderboard</button>
         </div>
       </section>
 
@@ -89,8 +91,39 @@
           <p id="over-score" class="big">0</p>
           <p id="over-best" class="best">Best 0</p>
           <p id="new-best" class="new" hidden>New best!</p>
+          <form id="board-form" hidden>
+            <label class="label" for="nick">Nickname</label>
+            <input
+              id="nick"
+              name="nickname"
+              maxlength="16"
+              autocomplete="off"
+              autocapitalize="words"
+              enterkeyhint="done"
+              placeholder="Nickname"
+            />
+            <button id="board-submit" type="submit">Add to leaderboard</button>
+            <p id="board-msg" class="board-msg"></p>
+          </form>
+          <p id="over-offline" class="offline" hidden>Leaderboard offline</p>
           <button id="retry" type="button">Retry</button>
+          <button id="open-board-over" type="button" class="linkish">Leaderboard</button>
           <p class="card-sponsor">Brode's Snooze Dash · sponsored by sleeptest.com</p>
+        </div>
+      </section>
+
+      <section id="board" hidden>
+        <div class="card board-card" role="dialog" aria-labelledby="board-title">
+          <div class="board-head">
+            <h2 id="board-title">Leaderboard</h2>
+            <button id="board-close" type="button">Close</button>
+          </div>
+          <p id="board-panel-offline" class="offline" hidden>Leaderboard offline</p>
+          <h3>Today</h3>
+          <p class="zone">Pacific Time</p>
+          <ol id="board-today" class="board-list"></ol>
+          <h3>All time</h3>
+          <ol id="board-all" class="board-list"></ol>
         </div>
       </section>
     </div>

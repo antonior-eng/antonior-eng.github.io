@@ -3,6 +3,15 @@ import '@fontsource/fredoka/700.css';
 import './style.css';
 import { Sfx } from './audio';
 import { Game } from './game';
+import {
+  beginScoreRun,
+  loadBoard,
+  rememberNickname,
+  savedNickname,
+  submitScore,
+  type Board,
+  type BoardRow,
+} from './scores';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#c')!;
 const ctx = canvas.getContext('2d')!;
@@ -18,6 +27,23 @@ const muteBtn = document.querySelector<HTMLButtonElement>('#mute')!;
 const iconOn = document.querySelector<SVGElement>('#icon-on')!;
 const iconOff = document.querySelector<SVGElement>('#icon-off')!;
 const retryBtn = document.querySelector<HTMLButtonElement>('#retry')!;
+const boardForm = document.querySelector<HTMLFormElement>('#board-form')!;
+const nickInput = document.querySelector<HTMLInputElement>('#nick')!;
+const boardSubmit = document.querySelector<HTMLButtonElement>('#board-submit')!;
+const boardMsg = document.querySelector<HTMLElement>('#board-msg')!;
+const startOffline = document.querySelector<HTMLElement>('#start-offline')!;
+const overOffline = document.querySelector<HTMLElement>('#over-offline')!;
+const openBoardBtn = document.querySelector<HTMLButtonElement>('#open-board')!;
+const openBoardOverBtn = document.querySelector<HTMLButtonElement>('#open-board-over')!;
+const boardEl = document.querySelector<HTMLElement>('#board')!;
+const boardClose = document.querySelector<HTMLButtonElement>('#board-close')!;
+const boardToday = document.querySelector<HTMLOListElement>('#board-today')!;
+const boardAll = document.querySelector<HTMLOListElement>('#board-all')!;
+const boardPanelOffline = document.querySelector<HTMLElement>('#board-panel-offline')!;
+
+let posted = false;
+let offline = false;
+let prevMode = 'title';
 
 function loadMuted(): boolean {
   try {
@@ -69,8 +95,65 @@ function toggleMute(e?: Event): void {
   paintMute();
 }
 
+function paintRows(list: HTMLOListElement, rows: BoardRow[]): void {
+  list.replaceChildren();
+  if (rows.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'No scores yet.';
+    list.append(li);
+    return;
+  }
+  for (const row of rows) {
+    const li = document.createElement('li');
+    if (row.mine) li.className = 'mine';
+    const rank = document.createElement('span');
+    rank.textContent = String(row.rank);
+    const name = document.createElement('span');
+    name.textContent = row.nickname;
+    const score = document.createElement('span');
+    score.textContent = String(row.score);
+    li.append(rank, name, score);
+    list.append(li);
+  }
+}
+
+function paintBoard(board: Board | null): void {
+  const down = board === null;
+  offline = down;
+  startOffline.hidden = !down;
+  overOffline.hidden = !down;
+  boardPanelOffline.hidden = !down;
+  if (!board) {
+    boardToday.replaceChildren();
+    boardAll.replaceChildren();
+    return;
+  }
+  paintRows(boardToday, board.today);
+  paintRows(boardAll, board.allTime);
+}
+
+async function openBoard(): Promise<void> {
+  boardEl.hidden = false;
+  boardClose.focus();
+  paintBoard(await loadBoard());
+}
+
+function closeBoard(): void {
+  boardEl.hidden = true;
+}
+
 function syncUi(): void {
   const ui = game.ui();
+  if (ui.mode === 'run' && prevMode !== 'run' && !document.body.classList.contains('hero')) {
+    beginScoreRun();
+    posted = false;
+    boardSubmit.hidden = false;
+    nickInput.disabled = false;
+    boardMsg.textContent = '';
+    nickInput.value = savedNickname();
+  }
+  prevMode = ui.mode;
   const showStart = ui.mode === 'title';
   if (startEl.hidden === showStart) startEl.hidden = !showStart;
   const showHint = ui.mode === 'ready';
@@ -81,7 +164,13 @@ function syncUi(): void {
     scoreEl.textContent = String(ui.score);
     bestEl.textContent = `Best ${ui.best}`;
     newBestEl.hidden = !ui.newBest;
+    const offer = ui.score > 0;
+    if (boardForm.hidden === offer) boardForm.hidden = !offer;
+  } else if (!boardForm.hidden) {
+    boardForm.hidden = true;
   }
+  startOffline.hidden = !offline;
+  overOffline.hidden = !offline || !ui.showOver;
   if (ui.best > 0) {
     startBestEl.hidden = false;
     startBestEl.textContent = `Best ${ui.best}`;
@@ -95,7 +184,61 @@ muteBtn.addEventListener('pointerdown', (e) => {
 retryBtn.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   e.stopPropagation();
+  closeBoard();
   game.retry();
+});
+
+function stopStart(e: Event): void {
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+openBoardBtn.addEventListener('pointerdown', (e) => {
+  stopStart(e);
+  void openBoard();
+});
+
+openBoardOverBtn.addEventListener('pointerdown', (e) => {
+  stopStart(e);
+  void openBoard();
+});
+
+boardClose.addEventListener('pointerdown', (e) => {
+  stopStart(e);
+  closeBoard();
+});
+
+boardEl.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  if (e.target === boardEl) closeBoard();
+});
+
+nickInput.addEventListener('input', () => {
+  rememberNickname(nickInput.value);
+});
+
+boardForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const ui = game.ui();
+  if (posted || ui.score <= 0) return;
+  boardSubmit.disabled = true;
+  boardMsg.textContent = '';
+  void submitScore(nickInput.value, ui.score).then((result) => {
+    boardSubmit.disabled = false;
+    if (!result.ok) {
+      offline = result.offline;
+      boardMsg.textContent = result.error;
+      return;
+    }
+    posted = true;
+    offline = false;
+    nickInput.value = result.nickname;
+    nickInput.disabled = true;
+    boardSubmit.hidden = true;
+    boardMsg.textContent = "You're on the board.";
+    void openBoard();
+  });
 });
 
 startEl.addEventListener('pointerdown', (e) => {
@@ -112,6 +255,17 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 window.addEventListener('keydown', (e) => {
+  const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+  if (e.code === 'Escape' && !boardEl.hidden) {
+    e.preventDefault();
+    closeBoard();
+    return;
+  }
+  if (!boardEl.hidden && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter')) {
+    if (!typing) e.preventDefault();
+    return;
+  }
+  if (typing) return;
   if (e.code === 'Space' || e.code === 'ArrowUp') {
     e.preventDefault();
     if (e.repeat) return;
@@ -134,6 +288,7 @@ window.addEventListener('keydown', (e) => {
 document.addEventListener(
   'touchmove',
   (e) => {
+    if ((e.target as HTMLElement | null)?.closest('#board, input')) return;
     if (e.cancelable) e.preventDefault();
   },
   { passive: false },
