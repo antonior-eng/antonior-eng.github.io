@@ -4,16 +4,16 @@ import { paint, roundRect } from './util';
 const INK = '#241820';
 
 export const PAL = {
-  skin: '#F4C2A4',
-  skinShade: '#E4A883',
-  blush: 'rgba(226, 112, 102, 0.4)',
-  hair: '#3A2A24',
-  hairDeep: '#2A1E1A',
-  shirt: '#E12626',
-  shirtDeep: '#BE1E1E',
-  cap: '#E12626',
-  capDeep: '#B41919',
-  brimUnder: '#8E1518',
+  skin: '#F6CDB5',
+  skinShade: '#E7B08E',
+  blush: 'rgba(214, 96, 86, 0.45)',
+  hair: '#5A3B2E',
+  hairDeep: '#3E291F',
+  shirt: '#0064BF',
+  shirtDeep: '#004E96',
+  cap: '#0064BF',
+  capDeep: '#084E8F',
+  brimUnder: '#003E78',
   shorts: '#7C3450',
   sock: '#D4202C',
   stripe: '#1A1A1A',
@@ -111,6 +111,44 @@ export function strokeZ(
   draw(0, 0, color);
 }
 
+/** SleepTest mark: an open ring with a pulse running through the gap. */
+function drawSleepMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  const draw = (ox: number, oy: number, color: string) => {
+    ctx.save();
+    ctx.translate(x + ox, y + oy);
+    const r = size * 0.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.7, size * 0.15);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.74, 0.85, Math.PI * 2 - 0.7);
+    ctx.stroke();
+    const y0 = r * 0.05;
+    ctx.lineWidth = Math.max(1.5, size * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.02, y0);
+    ctx.lineTo(-r * 0.5, y0);
+    ctx.lineTo(-r * 0.36, y0 - r * 0.26);
+    ctx.lineTo(-r * 0.22, y0);
+    ctx.lineTo(-r * 0.04, y0 - r * 0.82);
+    ctx.lineTo(r * 0.16, y0 + r * 0.68);
+    ctx.lineTo(r * 0.34, y0);
+    ctx.lineTo(r * 0.5, y0 - r * 0.2);
+    ctx.lineTo(r * 0.66, y0);
+    ctx.lineTo(r * 1.12, y0);
+    ctx.stroke();
+    ctx.restore();
+  };
+  draw(0.8, 1, 'rgba(0, 36, 82, 0.4)');
+  draw(0, 0, '#FFFFFF');
+}
+
 export function drawZee(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -123,37 +161,36 @@ export function drawZee(
   strokeZ(ctx, x - w / 2, y - h / 2, w, h, Math.max(2, size * 0.16), color);
 }
 
+/** Real laugh-squint: corners lifted, cheek pushed up. outer is -1 or 1, away from the nose. */
 function squint(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   s = 1,
+  outer: -1 | 1 = 1,
 ): void {
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = PAL.blush;
+  ctx.beginPath();
+  ctx.ellipse(0, 5 * s, 11 * s, 6 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = PAL.hairDeep;
-  ctx.lineWidth = 2.3 * s;
+  ctx.lineWidth = 3 * s;
   ctx.beginPath();
-  ctx.moveTo(x - 11 * s, y - 11 * s);
-  ctx.quadraticCurveTo(x - 1 * s, y - 17 * s, x + 12 * s, y - 10 * s);
+  ctx.moveTo(-10 * s, -1 * s);
+  ctx.quadraticCurveTo(0, 5 * s, 10 * s, -1 * s);
   ctx.stroke();
-  ctx.lineWidth = 4.4 * s;
+  ctx.lineWidth = 1.3 * s;
+  const ox = outer * 11 * s;
   ctx.beginPath();
-  ctx.moveTo(x - 12 * s, y + 2 * s);
-  ctx.quadraticCurveTo(x, y - 8 * s, x + 12 * s, y + 2 * s);
+  ctx.moveTo(ox, -1 * s);
+  ctx.lineTo(ox + outer * 4 * s, -3 * s);
+  ctx.moveTo(ox, 1.5 * s);
+  ctx.lineTo(ox + outer * 4.5 * s, 2 * s);
   ctx.stroke();
-  ctx.lineWidth = 2 * s;
-  ctx.beginPath();
-  ctx.moveTo(x - 8 * s, y + 5.5 * s);
-  ctx.quadraticCurveTo(x, y + 0.5 * s, x + 8 * s, y + 5.5 * s);
-  ctx.stroke();
-  ctx.lineWidth = 1.7 * s;
-  ctx.beginPath();
-  ctx.moveTo(x + 12 * s, y - 1 * s);
-  ctx.lineTo(x + 17 * s, y - 4 * s);
-  ctx.moveTo(x + 12 * s, y + 3 * s);
-  ctx.lineTo(x + 17 * s, y + 4 * s);
-  ctx.stroke();
+  ctx.restore();
 }
 
 function sleepyEye(ctx: CanvasRenderingContext2D, x: number, y: number, s = 1): void {
@@ -194,13 +231,14 @@ function bracelet(ctx: CanvasRenderingContext2D, x: number, y: number, angle: nu
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.strokeStyle = PAL.gold;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 5, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 3.4, 7.2, 0, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.85;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 3.2, 6.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 2.2, 5.4, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 }
@@ -222,31 +260,48 @@ function frontArm(
   limb(ctx, ex, ey, kx, ky, 14, PAL.skin);
   limb(ctx, kx, ky, hx, hy, 13, PAL.skin);
   dot(ctx, hx, hy, 8, PAL.skin, 3);
-  const wx = kx + (hx - kx) * 0.62;
-  const wy = ky + (hy - ky) * 0.62;
+  const wx = kx + (hx - kx) * 0.78;
+  const wy = ky + (hy - ky) * 0.78;
   if (accessory === 'watch') watch(ctx, wx, wy, foreA);
   else bracelet(ctx, wx, wy, foreA);
 }
 
-function frontShoe(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+function frontShoe(ctx: CanvasRenderingContext2D, x: number, y: number, side: -1 | 1): void {
   ctx.save();
   ctx.translate(x, y);
-  roundRect(ctx, -16, 6, 34, 9, 4);
+  roundRect(ctx, -14, 7, 32, 8, 3);
   paint(ctx, PAL.sole, INK, 3);
-  roundRect(ctx, -14, -8, 30, 16, 8);
+  roundRect(ctx, -13, -7, 28, 16, 7);
   paint(ctx, PAL.shoe, INK, 3);
+  ctx.strokeStyle = PAL.sole;
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(side * -2, 3);
+  ctx.quadraticCurveTo(side * 8, -2, side * 13, 2);
+  ctx.stroke();
   ctx.fillStyle = PAL.sole;
-  ctx.fillRect(-3, -3, 7, 2);
+  ctx.beginPath();
+  ctx.ellipse(11, -1, 4.2, 3.2, side * 0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(-2, -5);
+  ctx.lineTo(-2, 1);
+  ctx.moveTo(2, -5);
+  ctx.lineTo(2, 1);
+  ctx.stroke();
   ctx.restore();
 }
 
 function frontLeg(ctx: CanvasRenderingContext2D, side: -1 | 1, spread: number): void {
   const hipX = side * 15;
-  const hipY = 40;
-  const kneeX = side * (18 + spread);
-  const kneeY = 76;
-  const ankleX = side * (14 + spread * 0.5);
-  const ankleY = 108;
+  const hipY = 46;
+  const kneeX = side * (16 + spread);
+  const kneeY = 90;
+  const ankleX = side * (12 + spread * 0.4);
+  const ankleY = 128;
   limb(ctx, hipX, hipY, kneeX, kneeY, 16, PAL.skin);
   limb(ctx, kneeX, kneeY, ankleX, ankleY, 13, PAL.skin);
   ctx.save();
@@ -280,136 +335,155 @@ function frontLeg(ctx: CanvasRenderingContext2D, side: -1 | 1, spread: number): 
   ctx.lineTo(9, 7);
   ctx.stroke();
   ctx.restore();
-  frontShoe(ctx, ankleX, ankleY + 2);
+  frontShoe(ctx, ankleX, ankleY + 2, side);
 }
 
 function laughMouth(ctx: CanvasRenderingContext2D, x: number, y: number, s = 1): void {
   ctx.beginPath();
-  ctx.ellipse(x, y, 16 * s, 13 * s, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.mouth, INK, 3.5);
-  roundRect(ctx, x - 12 * s, y - 10 * s, 24 * s, 9 * s, 3);
+  ctx.ellipse(x, y, 18 * s, 10 * s, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.mouth, INK, 3);
+  roundRect(ctx, x - 15 * s, y - 8 * s, 30 * s, 8 * s, 3);
   ctx.fillStyle = PAL.teeth;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(90, 40, 40, 0.28)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(90, 50, 40, 0.35)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(x - 4 * s, y - 10 * s);
-  ctx.lineTo(x - 4 * s, y - 2 * s);
-  ctx.moveTo(x + 4 * s, y - 10 * s);
-  ctx.lineTo(x + 4 * s, y - 2 * s);
+  for (const dx of [-9, -3, 3, 9]) {
+    ctx.moveTo(x + dx * s, y - 8 * s);
+    ctx.lineTo(x + dx * s, y - 1.5 * s);
+  }
   ctx.stroke();
   ctx.beginPath();
-  ctx.ellipse(x, y + 6 * s, 9 * s, 5 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 4.5 * s, 8 * s, 3.4 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = PAL.tongue;
   ctx.fill();
 }
 
+function ear(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, 7, 9, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.skin, INK, 3);
+  ctx.beginPath();
+  ctx.ellipse(x, y + 1, 3, 4.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = PAL.skinShade;
+  ctx.fill();
+}
+
+function jawBeard(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = PAL.hair;
+  for (const [x, y, rx, ry, rot] of [
+    [-14, 30, 16, 14, -0.35],
+    [14, 30, 16, 14, 0.35],
+    [0, 38, 22, 13, 0],
+  ] as const) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-28, 24);
+  ctx.quadraticCurveTo(-26, 42, 0, 50);
+  ctx.quadraticCurveTo(26, 42, 28, 24);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+}
+
+function mustache(ctx: CanvasRenderingContext2D, y: number): void {
+  ctx.beginPath();
+  ctx.moveTo(-16, y);
+  ctx.quadraticCurveTo(-8, y - 5, 0, y + 1);
+  ctx.quadraticCurveTo(8, y - 5, 16, y);
+  ctx.quadraticCurveTo(8, y + 5, 0, y + 6);
+  ctx.quadraticCurveTo(-8, y + 5, -16, y);
+  ctx.closePath();
+  paint(ctx, PAL.hair, INK, 2.5);
+}
+
 function drawFrontHead(ctx: CanvasRenderingContext2D, face: 'laugh' | 'sleepy'): void {
   ctx.beginPath();
-  ctx.ellipse(0, 10, 36, 34, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.hairDeep, INK, 4);
+  ctx.ellipse(0, 12, 32, 32, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.hair, INK, 3.5);
+
+  ear(ctx, -34, 14);
+  ear(ctx, 34, 14);
 
   ctx.beginPath();
-  ctx.ellipse(-33, 8, 8, 11, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.skin, INK, 3);
-  ctx.beginPath();
-  ctx.ellipse(33, 8, 8, 11, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.skin, INK, 3);
-
-  ctx.beginPath();
-  ctx.ellipse(0, 4, 31, 33, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.skin, INK, 4);
+  ctx.ellipse(0, 14, 28, 30, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.skin, INK, 3.5);
 
   ctx.fillStyle = PAL.hair;
-  roundRect(ctx, -30, 2, 9, 22, 4);
+  roundRect(ctx, -27, 6, 10, 18, 4);
   ctx.fill();
-  roundRect(ctx, 21, 2, 9, 22, 4);
+  roundRect(ctx, 17, 6, 10, 18, 4);
   ctx.fill();
 
-  ctx.beginPath();
-  ctx.moveTo(-16, 8);
-  ctx.bezierCurveTo(-38, 16, -34, 36, -14, 44);
-  ctx.quadraticCurveTo(0, 52, 14, 44);
-  ctx.bezierCurveTo(34, 36, 38, 16, 16, 8);
-  ctx.quadraticCurveTo(0, 16, -16, 8);
-  ctx.closePath();
-  paint(ctx, PAL.hair, INK, 4);
-
-  ctx.fillStyle = PAL.blush;
-  ctx.beginPath();
-  ctx.ellipse(-18, 2, 7, 4.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(18, 2, 7, 4.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  jawBeard(ctx);
 
   if (face === 'laugh') {
-    ctx.beginPath();
-    ctx.ellipse(-9, 10, 10, 6, -0.15, 0, Math.PI * 2);
-    ctx.ellipse(9, 10, 10, 6, 0.15, 0, Math.PI * 2);
-    ctx.fillStyle = PAL.hair;
-    ctx.fill();
-    laughMouth(ctx, 0, 24, 1.12);
-    squint(ctx, -13, 4, 1.2);
-    squint(ctx, 13, 4, 1.2);
+    mustache(ctx, 24);
+    laughMouth(ctx, 0, 32, 1.12);
+    squint(ctx, -12, 16, 1.05, -1);
+    squint(ctx, 12, 16, 1.05, 1);
   } else {
     ctx.beginPath();
-    ctx.ellipse(0, 20, 9, 5.5, 0, 0, Math.PI * 2);
-    paint(ctx, PAL.mouth, INK, 3);
-    sleepyEye(ctx, -12, -8, 1);
-    sleepyEye(ctx, 12, -8, 1);
+    ctx.ellipse(0, 28, 8, 4, 0, 0, Math.PI * 2);
+    paint(ctx, PAL.mouth, INK, 2.5);
+    sleepyEye(ctx, -12, 9, 1.05);
+    sleepyEye(ctx, 12, 9, 1.05);
   }
 
   ctx.beginPath();
-  ctx.ellipse(0, 4, 4.5, 3.6, 0, 0, Math.PI * 2);
+  ctx.moveTo(-5, 16);
+  ctx.quadraticCurveTo(0, 24, 5, 16);
+  ctx.quadraticCurveTo(0, 20, -5, 16);
   ctx.fillStyle = PAL.skinShade;
   ctx.fill();
-  ctx.fillStyle = 'rgba(110, 60, 50, 0.4)';
+  ctx.fillStyle = 'rgba(120, 70, 55, 0.45)';
   ctx.beginPath();
-  ctx.ellipse(-2.6, 6, 1.3, 1, 0, 0, Math.PI * 2);
-  ctx.ellipse(2.6, 6, 1.3, 1, 0, 0, Math.PI * 2);
+  ctx.ellipse(-2.4, 20, 1.3, 1, 0, 0, Math.PI * 2);
+  ctx.ellipse(2.4, 20, 1.3, 1, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(-34, -16);
-  ctx.quadraticCurveTo(-38, -46, 0, -54);
-  ctx.quadraticCurveTo(38, -46, 34, -16);
-  ctx.quadraticCurveTo(0, -8, -34, -16);
+  ctx.moveTo(-34, 0);
+  ctx.quadraticCurveTo(-38, -28, -12, -40);
+  ctx.quadraticCurveTo(0, -44, 12, -40);
+  ctx.quadraticCurveTo(38, -28, 34, 0);
+  ctx.quadraticCurveTo(0, -6, -34, 0);
   ctx.closePath();
-  paint(ctx, PAL.cap, INK, 4);
+  paint(ctx, PAL.cap, INK, 3.5);
 
   ctx.beginPath();
-  ctx.moveTo(0, -52);
-  ctx.lineTo(0, -18);
-  ctx.moveTo(-15, -46);
-  ctx.lineTo(-16, -18);
-  ctx.moveTo(15, -46);
-  ctx.lineTo(16, -18);
-  ctx.strokeStyle = 'rgba(120, 16, 20, 0.35)';
-  ctx.lineWidth = 2;
+  ctx.moveTo(-12, -36);
+  ctx.lineTo(-13, -4);
+  ctx.moveTo(12, -36);
+  ctx.lineTo(13, -4);
+  ctx.strokeStyle = 'rgba(0, 50, 110, 0.45)';
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(0, -52, 3.6, 0, Math.PI * 2);
+  ctx.arc(0, -42, 3.4, 0, Math.PI * 2);
   paint(ctx, PAL.capDeep, INK, 2);
+  drawSleepMark(ctx, 0, -22, 18);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ctx.beginPath();
-  ctx.ellipse(-10, -40, 10, 6, -0.6, 0, Math.PI * 2);
+  ctx.moveTo(-36, -8);
+  ctx.quadraticCurveTo(-16, 8, 0, 10);
+  ctx.quadraticCurveTo(16, 8, 36, -8);
+  ctx.quadraticCurveTo(16, -1, 0, 0);
+  ctx.quadraticCurveTo(-16, -1, -36, -8);
+  ctx.closePath();
+  paint(ctx, PAL.cap, INK, 3);
+  ctx.beginPath();
+  ctx.moveTo(-26, -2);
+  ctx.quadraticCurveTo(0, 9, 26, -2);
+  ctx.quadraticCurveTo(0, 3, -26, -2);
+  ctx.closePath();
+  ctx.fillStyle = PAL.brimUnder;
   ctx.fill();
-
-  strokeZ(ctx, -8, -40, 16, 13, 4);
-
-  ctx.beginPath();
-  ctx.moveTo(-48, -22);
-  ctx.quadraticCurveTo(0, -6, 48, -22);
-  ctx.quadraticCurveTo(0, -18, -48, -22);
-  ctx.closePath();
-  paint(ctx, PAL.brimUnder, INK, 3.5);
-  ctx.beginPath();
-  ctx.moveTo(-46, -30);
-  ctx.quadraticCurveTo(0, -14, 46, -30);
-  ctx.quadraticCurveTo(0, -24, -46, -30);
-  ctx.closePath();
-  paint(ctx, PAL.cap, INK, 3.5);
 }
 
 /** Front view. Origin at the chest. About 250px tall. */
@@ -421,7 +495,7 @@ export function drawFront(ctx: CanvasRenderingContext2D, frame: Frame): void {
   frontLeg(ctx, -1, 4);
   frontLeg(ctx, 1, 4);
 
-  roundRect(ctx, -42, -36, 84, 76, 20);
+  roundRect(ctx, -38, -32, 76, 72, 18);
   paint(ctx, PAL.shirt, INK, 4.5);
   ctx.beginPath();
   ctx.ellipse(0, -30, 16, 10, 0, 0, Math.PI);
@@ -432,7 +506,7 @@ export function drawFront(ctx: CanvasRenderingContext2D, frame: Frame): void {
   ctx.ellipse(-16, -8, 14, 22, 0.2, 0, Math.PI * 2);
   ctx.fill();
 
-  roundRect(ctx, -40, 26, 80, 42, 14);
+  roundRect(ctx, -34, 30, 68, 40, 12);
   paint(ctx, PAL.shorts, INK, 4);
   ctx.beginPath();
   ctx.moveTo(0, 32);
@@ -447,10 +521,11 @@ export function drawFront(ctx: CanvasRenderingContext2D, frame: Frame): void {
   frontArm(ctx, -1, pose, 'gold');
   frontArm(ctx, 1, pose, 'watch');
 
-  strokeZ(ctx, -20, -6, 40, 30, 8);
+  drawSleepMark(ctx, 0, 6, 32);
 
   ctx.save();
-  ctx.translate(0, -84);
+  ctx.translate(0, -86);
+  ctx.scale(1.08, 1.08);
   drawFrontHead(ctx, face);
   ctx.restore();
 }
@@ -465,7 +540,7 @@ function sideArm(
   shade: boolean,
 ): void {
   const skin = shade ? '#E3B08E' : PAL.skin;
-  const shirt = shade ? '#C81F1F' : PAL.shirt;
+  const shirt = shade ? '#05529A' : PAL.shirt;
   const [ex, ey] = dest(sx, sy, a, 14);
   const [kx, ky] = dest(ex, ey, a, 24);
   const foreA = a + bend;
@@ -520,62 +595,73 @@ function sideLeg(
 
 function drawSideHead(ctx: CanvasRenderingContext2D, face: 'laugh' | 'sleepy'): void {
   ctx.beginPath();
-  ctx.ellipse(-6, 6, 26, 24, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.hairDeep, INK, 3.5);
-
-  ctx.beginPath();
-  ctx.ellipse(-22, 4, 7, 9, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.skin, INK, 3);
-
-  ctx.beginPath();
-  ctx.ellipse(2, 2, 24, 25, 0, 0, Math.PI * 2);
-  paint(ctx, PAL.skin, INK, 3.5);
-
-  ctx.beginPath();
-  ctx.ellipse(6, 14, 20, 14, 0.25, 0, Math.PI * 2);
+  ctx.ellipse(-4, 6, 22, 22, 0, 0, Math.PI * 2);
   paint(ctx, PAL.hair, INK, 3);
 
   ctx.beginPath();
-  ctx.moveTo(-18, -16);
-  ctx.quadraticCurveTo(-14, -38, 6, -40);
-  ctx.quadraticCurveTo(24, -36, 22, -16);
-  ctx.quadraticCurveTo(2, -12, -18, -16);
-  ctx.closePath();
-  paint(ctx, PAL.cap, INK, 3.5);
-  ctx.beginPath();
-  ctx.arc(2, -38, 2.6, 0, Math.PI * 2);
-  paint(ctx, PAL.capDeep, INK, 2);
-  strokeZ(ctx, -4, -32, 11, 8, 2.6);
+  ctx.ellipse(-14, 6, 6, 8, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.skin, INK, 2.5);
 
   ctx.beginPath();
-  ctx.moveTo(8, -18);
-  ctx.quadraticCurveTo(30, -12, 42, -20);
-  ctx.quadraticCurveTo(30, -8, 10, -12);
+  ctx.ellipse(6, 6, 18, 20, 0, 0, Math.PI * 2);
+  paint(ctx, PAL.skin, INK, 3);
+
+  ctx.beginPath();
+  ctx.moveTo(-2, 10);
+  ctx.quadraticCurveTo(2, 26, 16, 22);
+  ctx.quadraticCurveTo(22, 16, 16, 10);
+  ctx.quadraticCurveTo(8, 16, 0, 14);
+  ctx.quadraticCurveTo(-4, 12, -2, 10);
+  ctx.closePath();
+  paint(ctx, PAL.hair, INK, 2.5);
+
+  ctx.beginPath();
+  ctx.moveTo(-20, -10);
+  ctx.quadraticCurveTo(-14, -34, 2, -36);
+  ctx.quadraticCurveTo(18, -32, 14, -10);
+  ctx.quadraticCurveTo(-2, -6, -20, -10);
   ctx.closePath();
   paint(ctx, PAL.cap, INK, 3);
   ctx.beginPath();
-  ctx.moveTo(10, -12);
-  ctx.quadraticCurveTo(32, -4, 42, -14);
-  ctx.quadraticCurveTo(28, -2, 10, -8);
+  ctx.arc(-4, -34, 2.4, 0, Math.PI * 2);
+  paint(ctx, PAL.capDeep, INK, 2);
+  drawSleepMark(ctx, -4, -22, 12);
+
+  ctx.beginPath();
+  ctx.moveTo(6, -14);
+  ctx.quadraticCurveTo(26, -8, 38, -18);
+  ctx.quadraticCurveTo(24, -4, 8, -10);
   ctx.closePath();
-  paint(ctx, PAL.brimUnder, INK, 2.5);
+  paint(ctx, PAL.cap, INK, 2.5);
+  ctx.beginPath();
+  ctx.moveTo(8, -10);
+  ctx.quadraticCurveTo(28, 0, 38, -12);
+  ctx.quadraticCurveTo(24, 2, 8, -6);
+  ctx.closePath();
+  paint(ctx, PAL.brimUnder, INK, 2);
 
   if (face === 'laugh') {
     ctx.beginPath();
-    ctx.ellipse(14, 10, 9, 5, 0.4, 0, Math.PI * 2);
+    ctx.moveTo(8, 6);
+    ctx.quadraticCurveTo(16, 2, 20, 7);
+    ctx.quadraticCurveTo(14, 10, 8, 6);
+    ctx.closePath();
     ctx.fillStyle = PAL.hair;
     ctx.fill();
-    laughMouth(ctx, 14, 16, 0.62);
-    squint(ctx, 14, 0, 0.78);
+    squint(ctx, 10, -4, 0.62);
+    laughMouth(ctx, 13, 12, 0.5);
     ctx.beginPath();
-    ctx.ellipse(24, 4, 5, 4, 0.3, 0, Math.PI * 2);
-    ctx.fillStyle = PAL.skinShade;
-    ctx.fill();
+    ctx.moveTo(16, 2);
+    ctx.quadraticCurveTo(24, 4, 22, 9);
+    ctx.strokeStyle = PAL.skinShade;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
   } else {
+    sleepyEye(ctx, 10, -4, 0.65);
     ctx.beginPath();
-    ctx.ellipse(14, 14, 6, 4, 0.2, 0, Math.PI * 2);
-    paint(ctx, PAL.mouth, INK, 2.5);
-    sleepyEye(ctx, 14, -2, 0.75);
+    ctx.ellipse(13, 10, 5, 3, 0.15, 0, Math.PI * 2);
+    paint(ctx, PAL.mouth, INK, 2);
   }
 }
 
@@ -590,7 +676,7 @@ export function drawSide(ctx: CanvasRenderingContext2D, frame: Frame): void {
 
   roundRect(ctx, -34, -28, 58, 56, 16);
   paint(ctx, PAL.shirt, INK, 4);
-  strokeZ(ctx, -12, -8, 26, 20, 5.2);
+  drawSleepMark(ctx, 0, 0, 16);
   roundRect(ctx, -30, 16, 52, 28, 11);
   paint(ctx, PAL.shorts, INK, 4);
 
@@ -628,7 +714,7 @@ export function drawFaceplant(ctx: CanvasRenderingContext2D, time: number): void
   paint(ctx, PAL.shorts, INK, 4);
   roundRect(ctx, -20, -64, 70, 36, 16);
   paint(ctx, PAL.shirt, INK, 4);
-  strokeZ(ctx, 4, -58, 26, 18, 5);
+  drawSleepMark(ctx, 16, -48, 16);
 
   sideArm(ctx, -10, -52, Math.PI * 0.15, 0.4, 'gold', true);
   sideArm(ctx, 20, -50, 0.15, 0.7, 'watch', false);

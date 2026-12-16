@@ -1,8 +1,8 @@
-# Snooze Dash
+# Brode's Snooze Dash
 
-A tiny original bedtime flyer. A sleepy guy in a red cap puffs his way across a darkening bedroom, through stacks of pillows, blankets, mugs, clocks, bears, and lamps. Every 25 points a bed shows up with a little zzz bonus.
+A tiny bedtime flyer, sponsored by [sleeptest.com](https://www.sleeptest.com). Brode, in a blue cap, puffs his way across a darkening bedroom, through stacks of pillows, blankets, mugs, clocks, bears, and lamps. Every 25 points a bed shows up with a little zzz bonus.
 
-The cap and shirt carry a plain white **Z**. That mark belongs to this game.
+The cap and shirt are SleepTest blue and carry the SleepTest pulse mark.
 
 ## Play
 
