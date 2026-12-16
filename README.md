@@ -4,7 +4,15 @@ A tiny bedtime flyer, sponsored by [sleeptest.com](https://www.sleeptest.com). B
 
 The cap and shirt are SleepTest blue and carry the SleepTest pulse mark.
 
-## Play
+## Share
+
+Anyone can play at [https://antonior-eng.github.io/snooze-dash/](https://antonior-eng.github.io/snooze-dash/).
+
+That page is the built game, in its own folder on the GitHub Pages site. The Two Volt TV home, privacy, and terms pages are separate. Each player's best score and mute setting stay in their own browser.
+
+To publish a new build, run `npm run build` and replace `snooze-dash/index.html` in [antonior-eng/antonior-eng.github.io](https://github.com/antonior-eng/antonior-eng.github.io).
+
+## Play locally
 
 ```bash
 npm install
