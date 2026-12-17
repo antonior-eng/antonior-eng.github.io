@@ -20,6 +20,7 @@ const DAY = `(date_trunc('day', now() at time zone 'America/Los_Angeles') at tim
 
 export async function openRun(request: Request): Promise<string> {
   await limit(request, "run");
+  await sql("delete from run_tokens where created_at < now() - interval '24 hours'");
   const token = randomUUID();
   await sql("insert into run_tokens (token) values ($1)", [token]);
   return token;
@@ -63,7 +64,7 @@ export async function postScore(
     if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > MAX_RUN_SEC) {
       throw new HttpError(400, "That run expired.");
     }
-    if (points > maxScoreForElapsed(elapsed)) {
+    if (points > maxScoreForElapsed(elapsed, game)) {
       throw new HttpError(400, "That score doesn't match the length of the run.");
     }
     const used = await q(
