@@ -73,6 +73,20 @@ function isBad(name: string): boolean {
   return SLURS.some((s) => flat.includes(s));
 }
 
+export const DEFAULT_GAME = "snooze-dash";
+
+const GAMES = new Set(["snooze-dash", "grok-made-me-late"]);
+
+export type GameId = "snooze-dash" | "grok-made-me-late";
+
+export function parseGame(
+  raw: string | null,
+): { ok: true; game: GameId } | { ok: false; error: string } {
+  if (raw === null) return { ok: true, game: DEFAULT_GAME };
+  if (GAMES.has(raw)) return { ok: true, game: raw as GameId };
+  return { ok: false, error: "Unknown game." };
+}
+
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

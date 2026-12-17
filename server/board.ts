@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { sql, withTx, type Sql } from "./db";
 import { HttpError, clientKey } from "./http";
-import { cleanNickname, isUuid, maxScoreForElapsed, MAX_RUN_SEC } from "./rules";
+import { cleanNickname, isUuid, maxScoreForElapsed, parseGame, MAX_RUN_SEC, type GameId } from "./rules";
 
 const RUN_LIMIT = 120;
 const SCORE_LIMIT = 20;
@@ -24,11 +24,19 @@ export async function openRun(request: Request): Promise<string> {
   return token;
 }
 
+export function requireGame(raw: string | null): GameId {
+  const parsed = parseGame(raw);
+  if (!parsed.ok) throw new HttpError(400, parsed.error);
+  return parsed.game;
+}
+
 export async function postScore(
   request: Request,
   body: unknown,
-): Promise<{ id: string; nickname: string; deleteToken: string }> {
+  gameRaw: string | null,
+): Promise<{ id: string; nickname: string; game: GameId; deleteToken: string }> {
   await limit(request, "score");
+  const game = requireGame(gameRaw);
   const record = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
   const nick = cleanNickname(record.nickname);
   if (!nick.ok) throw new HttpError(400, nick.error);
@@ -63,22 +71,27 @@ export async function postScore(
     );
     if (used.length === 0) throw new HttpError(400, "That run is not available.");
     await q(
-      `insert into scores (id, nickname, score, duration_ms, delete_token_hash)
-       values ($1, $2, $3, $4, $5)`,
-      [id, nick.name, points, Math.round(elapsed * 1000), deleteHash],
+      `insert into scores (id, nickname, score, duration_ms, delete_token_hash, game)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [id, nick.name, points, Math.round(elapsed * 1000), deleteHash, game],
     );
   });
 
-  return { id, nickname: nick.name, deleteToken };
+  return { id, nickname: nick.name, game, deleteToken };
 }
 
-export async function leaderboard(entry: string | null): Promise<{
+export async function leaderboard(
+  entry: string | null,
+  gameRaw: string | null,
+): Promise<{
+  game: GameId;
   today: BoardRow[];
   allTime: BoardRow[];
 }> {
+  const game = requireGame(gameRaw);
   const mine = entry && isUuid(entry) ? entry : null;
-  const [today, allTime] = await Promise.all([rankedToday(mine), rankedAll(mine)]);
-  return { today, allTime };
+  const [today, allTime] = await Promise.all([rankedToday(mine, game), rankedAll(mine, game)]);
+  return { game, today, allTime };
 }
 
 export async function removeScore(id: string, deleteToken: unknown): Promise<boolean> {
@@ -104,33 +117,34 @@ function mapRows(
   }));
 }
 
-async function rankedAll(mine: string | null): Promise<BoardRow[]> {
+async function rankedAll(mine: string | null, game: GameId): Promise<BoardRow[]> {
   const rows = await sql<{ id: string; nickname: string; score: number; rank: number | string }>(
     `with ranked as (
        select id, nickname, score,
               row_number() over (order by score desc, created_at asc) as rank
        from scores
+       where game = $2
      )
      select id, nickname, score, rank from ranked
      where rank <= 10 or id = $1
      order by rank asc`,
-    [mine],
+    [mine, game],
   );
   return mapRows(rows, mine);
 }
 
-async function rankedToday(mine: string | null): Promise<BoardRow[]> {
+async function rankedToday(mine: string | null, game: GameId): Promise<BoardRow[]> {
   const rows = await sql<{ id: string; nickname: string; score: number; rank: number | string }>(
     `with ranked as (
        select id, nickname, score,
               row_number() over (order by score desc, created_at asc) as rank
        from scores
-       where created_at >= ${DAY}
+       where game = $2 and created_at >= ${DAY}
      )
      select id, nickname, score, rank from ranked
      where rank <= 10 or id = $1
      order by rank asc`,
-    [mine],
+    [mine, game],
   );
   return mapRows(rows, mine);
 }

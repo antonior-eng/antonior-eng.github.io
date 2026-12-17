@@ -11,8 +11,8 @@ export function OPTIONS(request: Request): Response {
 export async function GET(request: Request): Promise<Response> {
   try {
     await limitReads(request);
-    const entry = new URL(request.url).searchParams.get("entry");
-    const board = await leaderboard(entry);
+    const url = new URL(request.url);
+    const board = await leaderboard(url.searchParams.get("entry"), url.searchParams.get("game"));
     return json(request, 200, board);
   } catch (error) {
     return fail(request, error);
@@ -22,10 +22,11 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   try {
     const body = await readJson(request);
-    const saved = await postScore(request, body);
+    const saved = await postScore(request, body, new URL(request.url).searchParams.get("game"));
     return json(request, 200, {
       id: saved.id,
       nickname: saved.nickname,
+      game: saved.game,
       deleteToken: saved.deleteToken,
     });
   } catch (error) {
