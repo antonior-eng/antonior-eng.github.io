@@ -34,7 +34,18 @@ const WORDS = new Set([
 
 const SLURS = ["nigger", "nigga", "faggot", "kike", "chink", "retard"];
 
-export function maxScoreForElapsed(elapsedSec: number): number {
+const LATE_POINTS_PER_SEC = 60;
+const LATE_GRACE = 150;
+const LATE_HARD_CAP = 200000;
+
+export function maxScoreForElapsed(
+  elapsedSec: number,
+  game: "snooze-dash" | "grok-made-me-late" = "snooze-dash",
+): number {
+  if (game === "grok-made-me-late") {
+    const age = Math.max(0, elapsedSec);
+    return Math.min(LATE_HARD_CAP, Math.floor(age * LATE_POINTS_PER_SEC) + LATE_GRACE);
+  }
   const t = Math.max(0, elapsedSec) + CLOCK_SLACK_SEC;
   return Math.min(HARD_CAP, Math.floor(t * POINTS_PER_SEC) + SLACK_POINTS);
 }
@@ -71,6 +82,20 @@ function isBad(name: string): boolean {
   if (words.some((w) => WORDS.has(w))) return true;
   const flat = spaced.replace(/ /g, "").replace(/(.)\1{2,}/g, "$1$1");
   return SLURS.some((s) => flat.includes(s));
+}
+
+export const DEFAULT_GAME = "snooze-dash";
+
+const GAMES = new Set(["snooze-dash", "grok-made-me-late"]);
+
+export type GameId = "snooze-dash" | "grok-made-me-late";
+
+export function parseGame(
+  raw: string | null,
+): { ok: true; game: GameId } | { ok: false; error: string } {
+  if (raw === null) return { ok: true, game: DEFAULT_GAME };
+  if (GAMES.has(raw)) return { ok: true, game: raw as GameId };
+  return { ok: false, error: "Unknown game." };
 }
 
 const UUID =

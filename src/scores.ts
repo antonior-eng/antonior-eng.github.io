@@ -1,5 +1,6 @@
 const NAME_KEY = "snooze-dash-name";
 const ENTRY_KEY = "snooze-dash-entry";
+const GAME = "snooze-dash";
 
 export type BoardRow = {
   id: string;
@@ -77,9 +78,10 @@ export function beginScoreRun(): void {
 
 export async function loadBoard(): Promise<Board | null> {
   const entry = savedEntry();
-  const q = entry ? `?entry=${encodeURIComponent(entry)}` : "";
+  const params = new URLSearchParams({ game: GAME });
+  if (entry) params.set("entry", entry);
   try {
-    const res = await fetch(url(`/api/scores${q}`), {
+    const res = await fetch(url(`/api/scores?${params}`), {
       credentials: "omit",
       cache: "no-store",
     });
@@ -96,7 +98,7 @@ export async function submitScore(nickname: string, score: number): Promise<Subm
   const token = tokenPromise ? await tokenPromise : null;
   if (!token) return { ok: false, offline: true, error: "Leaderboard offline" };
   try {
-    const res = await fetch(url("/api/scores"), {
+    const res = await fetch(url(`/api/scores?game=${GAME}`), {
       method: "POST",
       credentials: "omit",
       headers: { "content-type": "application/json" },
