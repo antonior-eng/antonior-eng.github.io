@@ -8,10 +8,13 @@
     />
     <meta name="theme-color" content="#12182C" />
     <title>Brode's Snooze Dash</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312182C'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23F6E7C1'/%3E%3Ccircle cx='19' cy='14' r='6.5' fill='%2312182C'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+    <meta property="og:title" content="Brode's Snooze Dash" />
+    <meta property="og:description" content="Dodge the alarms, grab the pillows." />
+    <meta property="og:image" content="https://antonior-eng.github.io/snooze-dash/og.png" />
+    <meta property="og:url" content="https://antonior-eng.github.io/snooze-dash/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
       html,
       body {
@@ -142,5 +145,171 @@
         </div>
       </section>
     </div>
+    <script defer>
+(() => {
+  const BPM = 124;
+  const STEP = 60 / BPM / 2;
+  const LEVEL = 0.15;
+  const BASS = [110, 110, 130.81, 164.81, 110, 98, 82.41, 130.81, 87.31, 110, 130.81, 110, 82.41, 98, 123.47, 82.41];
+  const PAD_A = [220, 261.63, 329.63];
+  const PAD_B = [174.61, 220, 261.63];
+  let ctx = null;
+  let master = null;
+  let noise = null;
+  let nextTime = 0;
+  let step = 0;
+  let timer = 0;
+  let started = false;
+
+  function mutedNow() {
+    const btn = document.querySelector("#mute");
+    if (btn && btn.getAttribute("aria-pressed") === "true") return true;
+    try { return localStorage.getItem("snooze-dash-muted") === "1"; } catch (e) { return false; }
+  }
+
+  function syncMute() {
+    if (!ctx || !master) return;
+    const t = ctx.currentTime;
+    const target = mutedNow() ? 0 : LEVEL;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(target, t + 0.04);
+  }
+
+  function makeNoise() {
+    const n = Math.floor(ctx.sampleRate);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function envGain(t, peak, dur) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + Math.min(0.012, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    return g;
+  }
+
+  function hat(t) {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 7000;
+    const g = envGain(t, 0.22, 0.04);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 0.06);
+  }
+
+  function kick(t) {
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(156, t);
+    o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+    const g = envGain(t, 0.9, 0.16);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.18);
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "highpass";
+    bp.frequency.value = 1400;
+    const cg = envGain(t, 0.16, 0.025);
+    src.connect(bp); bp.connect(cg); cg.connect(master);
+    src.start(t); src.stop(t + 0.04);
+  }
+
+  function bass(t, freq) {
+    const dur = STEP * 0.9;
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(freq, t);
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(200, t);
+    f.frequency.exponentialRampToValueAtTime(480, t + 0.03);
+    f.frequency.exponentialRampToValueAtTime(170, t + dur);
+    const g = envGain(t, 0.32, dur);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function pad(t, freqs) {
+    const dur = STEP * 8 * 0.96;
+    freqs.forEach((freq) => {
+      [-7, 7].forEach((cents) => {
+        const o = ctx.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(freq * Math.pow(2, cents / 1200), t);
+        const f = ctx.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(650, t);
+        f.frequency.linearRampToValueAtTime(1300, t + dur * 0.45);
+        f.frequency.linearRampToValueAtTime(560, t + dur);
+        const g = envGain(t, 0.045, dur);
+        o.connect(f); f.connect(g); g.connect(master);
+        o.start(t); o.stop(t + dur + 0.02);
+      });
+    });
+  }
+
+  function schedule(i, t) {
+    if (i % 2 === 0) kick(t);
+    else hat(t);
+    bass(t, BASS[i]);
+    if (i === 0) pad(t, PAD_A);
+    if (i === 8) pad(t, PAD_B);
+  }
+
+  function tick() {
+    if (!ctx || ctx.state !== "running") return;
+    if (nextTime < ctx.currentTime - 0.05) nextTime = ctx.currentTime + 0.05;
+    const horizon = ctx.currentTime + 0.18;
+    while (nextTime < horizon) {
+      schedule(step % 16, nextTime);
+      nextTime += STEP;
+      step += 1;
+    }
+  }
+
+  function start() {
+    if (started) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    started = true;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    noise = makeNoise();
+    nextTime = ctx.currentTime + 0.06;
+    step = 0;
+    ctx.resume();
+    timer = window.setInterval(tick, 25);
+    syncMute();
+  }
+
+  function onGesture(e) {
+    const toggling = e.type === "keydown"
+      ? e.code === "KeyM" && !e.repeat
+      : !!(e.target && e.target.closest && e.target.closest("#mute"));
+    if (e.type === "keydown" && e.repeat) return;
+    start();
+    if (toggling) window.setTimeout(syncMute, 0);
+  }
+
+  window.addEventListener("pointerdown", onGesture, true);
+  window.addEventListener("keydown", onGesture, true);
+  const btn = document.querySelector("#mute");
+  if (btn) new MutationObserver(syncMute).observe(btn, { attributes: true, attributeFilter: ["aria-pressed"] });
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend();
+    else ctx.resume().then(syncMute);
+  });
+})();
+</script>
   </body>
 </html>
