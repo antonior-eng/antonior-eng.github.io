@@ -1,4 +1,4 @@
-import { removeScore } from "../../../../server/board";
+import { limitDeletes, removeScore } from "../../../../server/board";
 import { field, HttpError, json, options, readJson } from "../../../../server/http";
 
 export const runtime = "nodejs";
@@ -14,6 +14,7 @@ export async function DELETE(
 ): Promise<Response> {
   try {
     const { id } = await context.params;
+    await limitDeletes(request);
     const body = await readJson(request);
     const removed = await removeScore(id, field(body, "deleteToken"));
     if (!removed) return json(request, 404, { error: "Score not found." });

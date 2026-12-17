@@ -6,6 +6,7 @@ import { cleanNickname, isUuid, maxScoreForElapsed, parseGame, MAX_RUN_SEC, type
 const RUN_LIMIT = 120;
 const SCORE_LIMIT = 20;
 const READ_LIMIT = 120;
+const DELETE_LIMIT = 20;
 
 export type BoardRow = {
   id: string;
@@ -149,8 +150,9 @@ async function rankedToday(mine: string | null, game: GameId): Promise<BoardRow[
   return mapRows(rows, mine);
 }
 
-async function limit(request: Request, kind: "run" | "score" | "read"): Promise<void> {
-  const cap = kind === "score" ? SCORE_LIMIT : kind === "run" ? RUN_LIMIT : READ_LIMIT;
+async function limit(request: Request, kind: "run" | "score" | "read" | "delete"): Promise<void> {
+  const cap =
+    kind === "score" ? SCORE_LIMIT : kind === "delete" ? DELETE_LIMIT : kind === "run" ? RUN_LIMIT : READ_LIMIT;
   const ipHash = clientKey(request);
   const count = await withTx(async (q: Sql) => {
     await q(`delete from rate_hits where created_at < now() - interval '1 hour'`);
@@ -169,4 +171,8 @@ async function limit(request: Request, kind: "run" | "score" | "read"): Promise<
 
 export async function limitReads(request: Request): Promise<void> {
   await limit(request, "read");
+}
+
+export async function limitDeletes(request: Request): Promise<void> {
+  await limit(request, "delete");
 }
